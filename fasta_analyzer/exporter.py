@@ -27,3 +27,6 @@ def export_results(results, output_path):
         raise OSError(
             f"Error exporting results to {output_path}: {error}"
         ) from error
+
+    if not results:
+        raise ValueError("No results to export. The results list is empty.")

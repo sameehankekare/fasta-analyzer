@@ -5,7 +5,7 @@ def calculate_gc_content(sequence):
     if not sequence:
         raise ValueError("The sequence is empty.")
 
-    valid_bases = [base for base in sequence if base in "ATGCatgc"]
+    valid_bases = [base for base in sequence if base in "ATUGCatugc"]
 
     if not valid_bases:
         return None
