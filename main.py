@@ -1,3 +1,4 @@
+
 import argparse
 import logging
 
@@ -13,35 +14,23 @@ logging.basicConfig(
 )
 
 
-def main():
+def process_files(input_files, sequence_type):
+    """
+    Process multiple FASTA files and analyze their sequences.
 
-    # Set up command-line arguments
-    parser = argparse.ArgumentParser(
-        description="Analyze DNA, RNA, or protein sequences from FASTA files."
-    )
+    Parameters:
+        input_files: List of FASTA file paths.
+        sequence_type: Type of sequences (dna, rna, or protein).
 
-    parser.add_argument(
-        "input_files",
-        nargs="+",
-        help="Input FASTA file path(s)."
-    )
+    Returns:
+        Tuple containing:
+            all_results: List of sequence analysis dictionaries.
+            files_processed: Number of successfully read files.
+            files_skipped: Number of files that could not be read.
+            sequences_processed: Number of successfully analyzed sequences.
+            sequences_skipped: Number of invalid or unprocessable sequences.
+    """
 
-    parser.add_argument(
-        "-t", "--type",
-        choices=["dna", "rna", "protein"],
-        default="dna",
-        help="Sequence type (default: dna)."
-    )
-
-    parser.add_argument(
-        "-o", "--output",
-        default="output/results.csv",
-        help="Output CSV file path."
-    )
-
-    args = parser.parse_args()
-
-    # Store results and initialize counters
     all_results = []
 
     files_processed = 0
@@ -51,7 +40,7 @@ def main():
     sequences_skipped = 0
 
     # Process each input file
-    for file_path in args.input_files:
+    for file_path in input_files:
 
         logging.info(f"Processing {file_path}")
 
@@ -82,7 +71,7 @@ def main():
 
             is_valid, message = validate_sequence(
                 sequence,
-                args.type
+                sequence_type
             )
 
             if not is_valid:
@@ -95,13 +84,13 @@ def main():
             try:
                 result = analyze_sequence(
                     sequence,
-                    args.type
+                    sequence_type
                 )
 
-                # Add identifying information to the results
-                result["file"] = file_path
+                # Add identifying information
+                result["file"] = str(file_path)
                 result["id"] = record.id
-                result["sequence_type"] = args.type
+                result["sequence_type"] = sequence_type
 
                 all_results.append(result)
                 sequences_processed += 1
@@ -112,6 +101,55 @@ def main():
                 )
                 sequences_skipped += 1
 
+    return (
+        all_results,
+        files_processed,
+        files_skipped,
+        sequences_processed,
+        sequences_skipped
+    )
+
+
+def main():
+
+    # Set up command-line arguments
+    parser = argparse.ArgumentParser(
+        description="Analyze DNA, RNA, or protein sequences from FASTA files."
+    )
+
+    parser.add_argument(
+        "input_files",
+        nargs="+",
+        help="Input FASTA file path(s)."
+    )
+
+    parser.add_argument(
+        "-t", "--type",
+        choices=["dna", "rna", "protein"],
+        default="dna",
+        help="Sequence type (default: dna)."
+    )
+
+    parser.add_argument(
+        "-o", "--output",
+        default="output/results.csv",
+        help="Output CSV file path."
+    )
+
+    args = parser.parse_args()
+
+    # Process input files
+    (
+        all_results,
+        files_processed,
+        files_skipped,
+        sequences_processed,
+        sequences_skipped
+    ) = process_files(
+        args.input_files,
+        args.type
+    )
+
     # Export results
     if all_results:
 
@@ -119,11 +157,11 @@ def main():
             export_results(all_results, args.output)
             logging.info(f"Results exported to {args.output}")
 
-        except (PermissionError, OSError) as error:
+        except (PermissionError, OSError, ValueError) as error:
             logging.error(f"Error exporting results: {error}")
 
     else:
-        logging.warning("No valid sequences were found. No CSV was exported.")
+        logging.warning("No valid sequences found. No CSV was exported.")
 
     # Display processing summary
     logging.info("Processing complete.")
