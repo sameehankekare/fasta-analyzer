@@ -1,5 +1,6 @@
-from Bio import SeqIO 
 from pathlib import Path
+
+from . import seqio
 
 def read_fasta(file_path):
     file_path = Path(file_path) 
@@ -13,7 +14,7 @@ def read_fasta(file_path):
     if file_path.stat().st_size == 0: 
         raise ValueError(f"The file {file_path} is empty.")
 
-    records = list(SeqIO.parse(file_path, "fasta"))
+    records = list(seqio.parse(file_path, "fasta"))
 
     if not records: 
         raise ValueError("No records found in the FASTA file.")
