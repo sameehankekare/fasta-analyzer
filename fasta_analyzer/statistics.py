@@ -1,3 +1,6 @@
+from .seq import Seq
+
+
 def calculate_length(sequence): 
     return len(sequence)
 
@@ -35,15 +38,11 @@ def count_ambiguous_bases(sequence):
     return sum(1 for base in sequence if base not in "ATGC")
 
 def translate_dna_to_protein(dna_sequence):
-    from Bio.Seq import Seq
-
     dna_seq = Seq(dna_sequence)
     protein_seq = dna_seq.translate(to_stop=True)
     return str(protein_seq)
 
 def translate_rna_to_protein(rna_sequence):
-    from Bio.Seq import Seq
-
     rna_seq = Seq(rna_sequence)
     protein_seq = rna_seq.translate(to_stop=True)
     return str(protein_seq)
@@ -77,7 +76,6 @@ def analyze_sequence(sequence, sequence_type):
             "protein_sequence": protein_sequence,
             "protein_frequencies": protein_frequencies
         }
-
     elif sequence_type == "rna":
         length = calculate_length(sequence)
         gc_content = calculate_gc_content(sequence)
