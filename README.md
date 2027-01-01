@@ -32,20 +32,20 @@ python -m pip install -r requirements.txt
 Analyze one file as DNA (the default):
 
 ```bash
-python main.py examples/sample.fasta
+python main.py examples/dna.fasta
 ```
 
 Select RNA or protein analysis and choose an output path:
 
 ```bash
-python main.py sample_rna.fasta --type rna --output output/rna_summary.csv
-python main.py proteins.fasta --type protein --output output/protein_summary.csv
+python main.py examples/rna.fasta --type rna --output output/rna_summary.csv
+python main.py examples/proteins.fasta --type protein --output output/protein_summary.csv
 ```
 
 Pass multiple files to combine their records in the output:
 
 ```bash
-python main.py sample_1.fasta sample_2.fasta --type dna --output output/dna_summary.csv
+python main.py examples/dna.fasta another_dna.fasta --type dna --output output/dna_summary.csv
 ```
 
 The default output path is `output/results.csv`. The output directory is created when needed. If no valid records are found, the program prints a summary and does not write a CSV.
